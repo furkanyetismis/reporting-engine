@@ -125,6 +125,17 @@ ORDER BY name""",
         res = self.bi_sql_view.search([("name", "=", view_name)])
         self.assertEqual(len(res), 0, "View not deleted")
 
+    def test_html_field_type(self):
+        copy_view = self.view.copy(default={"technical_name": "test_html_field"})
+        copy_view.query = (
+            "SELECT '<b>' || name || '</b>' as x_html_name FROM res_partner"
+        )
+        copy_view.button_validate_sql_expression()
+        copy_view.bi_sql_view_field_ids.ttype = "html"
+        copy_view.button_create_sql_view_and_model()
+        model = self.env[copy_view.model_name]
+        self.assertEqual(model._fields["x_html_name"].type, "html")
+
     def test_many2one_not_found(self):
         copy_view = self.view.copy(
             default={"technical_name": "test_many2one_not_found"}
