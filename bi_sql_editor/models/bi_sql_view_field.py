@@ -13,17 +13,6 @@ class BiSQLViewField(models.Model):
     _description = "Bi SQL View Field"
     _order = "sequence"
 
-    _TTYPE_SELECTION = [
-        ("boolean", "boolean"),
-        ("char", "char"),
-        ("date", "date"),
-        ("datetime", "datetime"),
-        ("float", "float"),
-        ("integer", "integer"),
-        ("many2one", "many2one"),
-        ("selection", "selection"),
-    ]
-
     _GRAPH_TYPE_SELECTION = [
         ("col", "Column"),
         ("row", "Row"),
@@ -110,7 +99,7 @@ class BiSQLViewField(models.Model):
 
     ttype = fields.Selection(
         string="Field Type",
-        selection=_TTYPE_SELECTION,
+        selection="_selection_ttype",
         help="Type of the"
         " Odoo field that will be created. Keep empty if you don't want to"
         " create a new field. If empty, this field will not be displayed"
@@ -159,6 +148,16 @@ class BiSQLViewField(models.Model):
             sql_field.index_name = (
                 f"{sql_field.bi_sql_view_id.view_name}_{sql_field.name}"
             )
+
+    @api.model
+    def _selection_ttype(self):
+        ttype_field = self.env["ir.model.fields"]._fields["ttype"]
+        # x2many fields can't be backed by a column of the view
+        return [
+            (value, label)
+            for value, label in ttype_field._description_selection(self.env)
+            if value not in ("one2many", "many2many")
+        ]
 
     # Overload Section
     @api.model_create_multi
